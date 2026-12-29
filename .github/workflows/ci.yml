@@ -22,6 +22,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Download production model
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p release models
+          gh release download model-v1.0.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "ticketrouter-model-v1.zip" \
+            --dir release
+          unzip -o release/ticketrouter-model-v1.zip -d models
+          test -f models/config.json
+          test -f models/model.pt
+          test -f models/featurizer.json
+          test -f models/weights.npz
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
